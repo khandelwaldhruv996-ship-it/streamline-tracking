@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>STREAMLINE EXPEDITED CARGO | Track & Admin</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #0a0a0a;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :root {
+      --primary-blue: #2f80ed;
+      --primary-blue-light: #5d9eff;
+      --card-bg: #141414;
+      --border-color: #2a2a2a;
+      --danger-red: #e03a3a;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px;
+      flex: 1;
+    }
+
+    .navbar {
+      background: rgba(10, 10, 10, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid #1e1e1e;
+      padding: 18px 0;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .navbar .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo i {
+      font-size: 2rem;
+      color: var(--primary-blue);
+      filter: drop-shadow(0 0 8px rgba(47, 128, 237, 0.5));
+    }
+
+    .logo-text {
+      font-weight: 600;
+      font-size: 1.4rem;
+      letter-spacing: -0.3px;
+      color: #ffffff;
+      text-transform: uppercase;
+      word-spacing: 2px;
+    }
+
+    .logo-text span {
+      color: var(--primary-blue-light);
+      font-weight: 300;
+    }
+
+    .admin-entry {
+      color: #6b7280;
+      background: transparent;
+      border: 1px solid #2a2a2a;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .admin-entry:hover {
+      border-color: var(--primary-blue);
+      color: #ddd;
+    }
+
+    .tracking-hero {
+      margin-top: 3rem;
+      text-align: center;
+    }
+    .main-title {
+      font-size: 2.5rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+    .subtitle {
+      color: #b0b0b0;
+      font-size: 1.1rem;
+      max-width: 550px;
+      margin: 0 auto 2.5rem;
+    }
+    .tracking-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 2rem 2rem 2.2rem;
+      max-width: 580px;
+      margin: 0 auto 2rem;
+    }
+    .input-group { display: flex; flex-direction: column; gap: 16px; }
+    .input-wrapper {
+      display: flex; align-items: center; background: #0d0d0d;
+      border:1px solid #2e2e2e; border-radius:14px; padding:0 18px;
+    }
+    .input-wrapper:focus-within { border-color: var(--primary-blue); }
+    .input-wrapper i { color:#5f5f5f; margin-right:12px; }
+    #trackingInput {
+      width:100%; background:transparent; border:none; padding:16px 0;
+      font-size:1.25rem; color:white; outline:none; letter-spacing:1px;
+    }
+    #trackingInput::placeholder {
+      color: #4a4a4a;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+    }
+    .track-btn {
+      background: linear-gradient(145deg, #2f80ed, #1b5fc6);
+      border: none; border-radius:14px; padding:16px; font-weight:600;
+      color:white; display:flex; align-items:center; justify-content:center;
+      gap:10px; cursor:pointer; width:100%;
+    }
+    .track-btn:disabled { opacity:0.6; pointer-events:none; }
+    .error-message { color:#ff7b7b; margin-top:12px; text-align:center; }
+    .results-container { max-width:700px; margin:1.5rem auto 3rem; }
+    .shipment-card {
+      background:var(--card-bg); border:1px solid var(--border-color);
+      border-radius:24px; padding:2rem; animation: fadeSlide 0.4s;
+    }
+    @keyframes fadeSlide { 0%{opacity:0;transform:translateY(10px);} 100%{opacity:1;transform:translateY(0);} }
+    .stage-row { display:flex; gap:16px; align-items:flex-start; position:relative; }
+    .stage-icon {
+      width:42px; height:42px; border-radius:50%; background:#1e1e1e;
+      display:flex; align-items:center; justify-content:center; color:#5a5a5a;
+    }
+    .completed .stage-icon { background:#1a3a5c; border-color:var(--primary-blue); color:var(--primary-blue-light); }
+    .dimmed { opacity:0.45; }
+    .progress-line { position:absolute; left:20px; top:48px; bottom:8px; width:2px; background:#2a2a2a; }
+    .completed-line { background:var(--primary-blue); }
+    .demo-note {
+      background: #1a2a1a;
+      border: 1px solid #2e4a2e;
+      color: #9acd9a;
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      margin-top: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .admin-panel {
+      max-width: 780px;
+      margin: 2rem auto;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 2rem;
+    }
+    .admin-form { display: flex; flex-direction: column; gap: 18px; }
+    .form-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .form-row label { width: 180px; font-weight: 500; color: #ccc; }
+    .form-row input { flex:1; background:#0d0d0d; border:1px solid #2e2e2e; border-radius:10px; padding:12px; color:white; }
+    .admin-btn { background:var(--primary-blue); border:none; padding:12px 24px; border-radius:12px; font-weight:600; color:white; cursor:pointer; }
+    .logout-btn { background:transparent; border:1px solid #444; color:#ccc; }
+    .saved-list { margin-top:2rem; background:#0d0d0d; border-radius:16px; padding:1.2rem; }
+    .search-wrapper { position:relative; margin-bottom:1.2rem; }
+    .search-wrapper input { width:100%; background:#1a1a1a; border:1px solid #2e2e2e; border-radius:12px; padding:14px 18px 14px 44px; color:white; }
+    .search-wrapper i { position:absolute; left:16px; top:50%; transform:translateY(-50%); color:#5f5f5f; }
+    .tracking-table { width:100%; border-collapse:collapse; }
+    .tracking-table th { text-align:left; padding:12px 8px; color:#aaa; border-bottom:1px solid #222; }
+    .tracking-table td { padding:12px 8px; border-bottom:1px solid #1a1a1a; }
+    .table-row:hover { background:#1a1a1a; }
+    .status-badge { background:#1e2a3a; color:#5d9eff; padding:4px 10px; border-radius:20px; font-size:0.8rem; }
+    .delete-btn { background:transparent; border:1px solid #5a2a2a; color:#e07a7a; padding:6px 14px; border-radius:8px; cursor:pointer; }
+    .hidden { display:none !important; }
+    .spinner { display:inline-block; width:18px; height:18px; border:2px solid rgba(255,255,255,0.2); border-radius:50%; border-top-color:white; animation:spin 0.8s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .footer { border-top:1px solid #1e1e1e; padding:24px 0; text-align:center; color:#5a5a5a; margin-top:auto; }
+    .confirm-overlay { position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); display:flex; align-items:center; justify-content:center; z-index:100; }
+    .confirm-box { background:#1a1a1a; border:1px solid #333; border-radius:20px; padding:2rem; text-align:center; }
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="container">
+    <div class="logo"><i class="fas fa-boxes"></i><div class="logo-text">STREAMLINE <span>EXPEDITED CARGO</span></div></div>
+    <button id="adminToggleBtn" class="admin-entry"><i class="fas fa-lock"></i> Admin</button>
+  </div>
+</nav>
+
+<main class="container">
+  <div id="trackingSection">
+    <div class="tracking-hero">
+      <h1 class="main-title">Track Your Shipment</h1>
+      <p class="subtitle">Enter your 6‑digit tracking number to get real‑time updates.</p>
+    </div>
+    <div class="tracking-card">
+      <div class="input-group">
+        <div class="input-wrapper">
+          <i class="fas fa-hashtag"></i>
+          <input type="text" id="trackingInput" placeholder="Enter your 6-digit tracking number (e.g. 123456)" maxlength="6" inputmode="numeric">
+        </div>
+        <button id="trackBtn" class="track-btn"><i class="fas fa-search"></i> Track Order</button>
+      </div>
+      <div id="errorDisplay" class="error-message"></div>
+    </div>
+    <div id="resultsContainer" class="results-container"></div>
+  </div>
+
+  <div id="adminSection" class="hidden">
+    <div id="loginBox" class="admin-panel">
+      <h2><i class="fas fa-shield-alt"></i> Admin Login</h2>
+      <div class="form-row"><input type="password" id="adminPassword" placeholder="Enter admin password"><button id="loginBtn" class="admin-btn">Login</button></div>
+      <div id="loginError" class="error-message"></div>
+    </div>
+    <div id="dashboardBox" class="admin-panel hidden">
+      <div style="display:flex; justify-content:space-between;"><h2><i class="fas fa-cogs"></i> Manage Shipments</h2><button id="logoutBtn" class="admin-btn logout-btn">Logout</button></div>
+      <div class="admin-form">
+        <div class="form-row"><label>Tracking Number *</label><input type="text" id="adminTrackNum" placeholder="6 digits" maxlength="6"></div>
+        <div class="form-row"><label>Picked Up Date</label><input type="date" id="pickedUpDate"></div>
+        <div class="form-row"><label>In Transit Date</label><input type="date" id="inTransitDate"></div>
+        <div class="form-row"><label>Est. Delivery Date</label><input type="date" id="estDeliveryDate"></div>
+        <div class="form-row"><label>Out for Delivery Date</label><input type="date" id="outDeliveryDate"></div>
+        <div class="form-row"><label>Delivered Date</label><input type="date" id="deliveredDate"></div>
+        <div><button id="saveShipmentBtn" class="admin-btn">Save</button><button id="clearFormBtn" class="admin-btn" style="background:#3a3a3a;">Clear</button></div>
+        <div id="adminMessage" style="color:#4ade80;"></div>
+      </div>
+      <div class="saved-list">
+        <h3>📋 Stored Numbers</h3>
+        <div class="search-wrapper"><i class="fas fa-search"></i><input type="text" id="searchTrackingInput" placeholder="Search tracking number..."></div>
+        <div id="trackingListContainer"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer"><div class="container">&copy; 2025 STREAMLINE EXPEDITED CARGO.</div></footer>
+
+<script>
+  (function() {
+    const STORAGE_KEY = 'streamline_tracking_db';
+    const ADMIN_PASSWORD = "GRASSISGREEN";
+    const defaultData = {
+      "482951": { pickedUp: "2025-03-28", inTransit: "2025-03-30", estDelivery: "2025-04-02", outDelivery: "2025-04-01", delivered: "2025-04-01" },
+      "173904": { pickedUp: "2025-04-05", inTransit: "2025-04-07", estDelivery: "2025-04-12", outDelivery: "", delivered: "" },
+      "628340": { pickedUp: "2025-04-06", inTransit: "2025-04-08", estDelivery: "2025-04-10", outDelivery: "2025-04-10", delivered: "" }
+    };
+
+    function getDatabase() {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) try { return JSON.parse(stored); } catch(e){ return {}; }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultData));
+      return JSON.parse(JSON.stringify(defaultData));
+    }
+    function saveDatabase(db) { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
+
+    function randomDate(daysBack, baseDate = new Date()) {
+      const d = new Date(baseDate);
+      d.setDate(d.getDate() - Math.floor(Math.random() * daysBack));
+      return d.toISOString().split('T')[0];
+    }
+
+    function generateDemoData() {
+      const today = new Date();
+      const pickedUp = randomDate(6, today);
+      const inTransit = randomDate(4, today);
+      const estDelivery = new Date(today); estDelivery.setDate(today.getDate() + Math.floor(Math.random()*4)+1);
+      const outDelivery = randomDate(2, today);
+      const delivered = new Date(today); delivered.setDate(today.getDate() - Math.floor(Math.random()*2));
+      return {
+        pickedUp: pickedUp,
+        inTransit: inTransit,
+        estDelivery: estDelivery.toISOString().split('T')[0],
+        outDelivery: Math.random() > 0.4 ? outDelivery : '',
+        delivered: Math.random() > 0.7 ? delivered.toISOString().split('T')[0] : ''
+      };
+    }
+
+    const trackingInput = document.getElementById('trackingInput');
+    const trackBtn = document.getElementById('trackBtn');
+    const errorDisplay = document.getElementById('errorDisplay');
+    const resultsContainer = document.getElementById('resultsContainer');
+    const adminToggleBtn = document.getElementById('adminToggleBtn');
+    const trackingSection = document.getElementById('trackingSection');
+    const adminSection = document.getElementById('adminSection');
+    let isAdminLoggedIn = false;
+
+    function buildStages(data) {
+      return [
+        { name: "Shipment Picked Up", date: data.pickedUp || null, icon: "fa-box-open" },
+        { name: "In Transit", date: data.inTransit || null, icon: "fa-truck-fast", estimated: data.estDelivery || null },
+        { name: "Out for Delivery", date: data.outDelivery || null, icon: "fa-shipping-fast" },
+        { name: "Delivered", date: data.delivered || null, icon: "fa-circle-check" }
+      ];
+    }
+
+    function renderTracking(trackingNumber, data, isDemo = false) {
+      const stages = buildStages(data);
+      const activeIdx = stages.map((s,i) => s.date ? i : -1).filter(i=>i>=0).pop() ?? 0;
+      let html = '';
+      stages.forEach((stage, idx) => {
+        const completed = idx <= activeIdx;
+        let dateDisplay = stage.date || '—';
+        if (idx===1 && stage.estimated && !stage.date) dateDisplay = `Est. ${stage.estimated}`;
+        if (idx===1 && completed && stage.estimated && stage.date) dateDisplay = `${stage.date} (Est. ${stage.estimated})`;
+        html += `<div class="stage-row ${completed?'completed':'dimmed'}"><div class="stage-icon"><i class="fas ${stage.icon}"></i></div><div class="stage-content"><div class="stage-title">${stage.name}</div><div class="stage-date">${dateDisplay}</div></div>${idx<3?`<div class="progress-line ${idx<activeIdx?'completed-line':''}"></div>`:''}</div>`;
+      });
+      const demoNote = isDemo ? `<div class="demo-note"><i class="fas fa-info-circle"></i> Demo tracking data shown</div>` : '';
+      resultsContainer.innerHTML = `<div class="shipment-card"><div class="tracking-id-badge"><i class="fas fa-barcode"></i> ${trackingNumber}</div><div class="progress-container">${html}</div>${demoNote}</div>`;
+    }
+
+    async function handleTrack() {
+      errorDisplay.innerHTML = '';
+      const raw = trackingInput.value.trim();
+      if (!/^\d{6}$/.test(raw)) {
+        errorDisplay.innerHTML = '❌ Please enter a valid 6‑digit tracking number.';
+        resultsContainer.innerHTML = '';
+        return;
+      }
+      trackBtn.disabled = true;
+      trackBtn.innerHTML = '<span class="spinner"></span> Tracking...';
+      await new Promise(r => setTimeout(r, 500));
+      const db = getDatabase();
+      if (db[raw]) {
+        renderTracking(raw, db[raw], false);
+      } else {
+        const demo = generateDemoData();
+        renderTracking(raw, demo, true);
+      }
+      trackBtn.disabled = false;
+      trackBtn.innerHTML = '<i class="fas fa-search"></i> Track Order';
+    }
+
+    trackBtn.addEventListener('click', handleTrack);
+    trackingInput.addEventListener('keypress', e => { if(e.key==='Enter') handleTrack(); });
+    trackingInput.addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g,'').slice(0,6); });
+
+    adminToggleBtn.addEventListener('click', () => {
+      if (trackingSection.classList.contains('hidden')) {
+        trackingSection.classList.remove('hidden'); adminSection.classList.add('hidden'); adminToggleBtn.innerHTML = '<i class="fas fa-lock"></i> Admin';
+      } else {
+        trackingSection.classList.add('hidden'); adminSection.classList.remove('hidden'); adminToggleBtn.innerHTML = '<i class="fas fa-times"></i> Close Admin';
+        if (!isAdminLoggedIn) { document.getElementById('loginBox').classList.remove('hidden'); document.getElementById('dashboardBox').classList.add('hidden'); }
+      }
+    });
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      if (document.getElementById('adminPassword').value.trim() === ADMIN_PASSWORD) {
+        isAdminLoggedIn = true; document.getElementById('loginBox').classList.add('hidden'); document.getElementById('dashboardBox').classList.remove('hidden');
+        refreshAdminList();
+      } else document.getElementById('loginError').innerHTML = '❌ Incorrect password';
+    });
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      isAdminLoggedIn = false; document.getElementById('dashboardBox').classList.add('hidden'); document.getElementById('loginBox').classList.remove('hidden');
+    });
+
+    function refreshAdminList(filter='') {
+      const db = getDatabase();
+      const ids = Object.keys(db).filter(id => id.includes(filter));
+      const container = document.getElementById('trackingListContainer');
+      if (!ids.length) { container.innerHTML = '<div class="no-results">No tracking numbers found</div>'; return; }
+      let html = '<table class="tracking-table"><tr><th>#</th><th>Status</th><th>Actions</th></tr>';
+      ids.forEach(id => {
+        const d = db[id];
+        const status = d.delivered ? 'Delivered' : d.outDelivery ? 'Out for Delivery' : d.inTransit ? 'In Transit' : 'Picked Up';
+        html += `<tr class="table-row"><td><strong>${id}</strong></td><td><span class="status-badge">${status}</span></td><td><button class="edit-btn" data-id="${id}">Edit</button><button class="delete-btn" data-id="${id}">Delete</button></td></tr>`;
+      });
+      html += '</table>';
+      container.innerHTML = html;
+      document.querySelectorAll('.edit-btn').forEach(b => b.addEventListener('click', e => {
+        const data = db[e.target.dataset.id];
+        document.getElementById('adminTrackNum').value = e.target.dataset.id;
+        document.getElementById('pickedUpDate').value = data.pickedUp||'';
+        document.getElementById('inTransitDate').value = data.inTransit||'';
+        document.getElementById('estDeliveryDate').value = data.estDelivery||'';
+        document.getElementById('outDeliveryDate').value = data.outDelivery||'';
+        document.getElementById('deliveredDate').value = data.delivered||'';
+      }));
+      document.querySelectorAll('.delete-btn').forEach(b => b.addEventListener('click', e => {
+        if (confirm('Delete tracking ' + e.target.dataset.id + '?')) {
+          const db = getDatabase(); delete db[e.target.dataset.id]; saveDatabase(db); refreshAdminList(document.getElementById('searchTrackingInput').value);
+        }
+      }));
+    }
+    document.getElementById('searchTrackingInput').addEventListener('input', e => refreshAdminList(e.target.value));
+    document.getElementById('saveShipmentBtn').addEventListener('click', () => {
+      const id = document.getElementById('adminTrackNum').value.trim();
+      if (!/^\d{6}$/.test(id)) return;
+      const db = getDatabase();
+      db[id] = { pickedUp: document.getElementById('pickedUpDate').value, inTransit: document.getElementById('inTransitDate').value, estDelivery: document.getElementById('estDeliveryDate').value, outDelivery: document.getElementById('outDeliveryDate').value, delivered: document.getElementById('deliveredDate').value };
+      saveDatabase(db);
+      document.getElementById('adminMessage').innerHTML = '✅ Saved.';
+      refreshAdminList(document.getElementById('searchTrackingInput').value);
+    });
+  })();
+</script>
+</body>
+</html>
